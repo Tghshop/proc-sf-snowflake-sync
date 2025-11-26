@@ -1,0 +1,23 @@
+%dw 2.0
+
+type auto_e1f7c824_35cb_4d8b_a2de_f9801b2a86dd_Input_Payload = {|
+  event: {|
+    ChangeEventHeader: {|  |}, 
+    OwnerId?: String, 
+    Name?: String, 
+    CreatedDate?: Number, 
+    CreatedById?: String, 
+    LastModifiedDate?: Number, 
+    LastModifiedById?: String, 
+    Discount__c?: Number, 
+    Invoice_Id__c?: String, 
+    Total_Price__c?: Number, 
+    Tax__c?: Number, 
+    customer__c?: String, 
+    order__c?: String, 
+    Invoice_Date__c?: Number
+  |}, 
+  replayId: Number, 
+  eventId: String
+|}
+

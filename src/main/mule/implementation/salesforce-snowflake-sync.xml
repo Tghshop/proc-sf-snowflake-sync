@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="salesforce-snowflake-sync-common-sub-Flow" doc:id="e1f7c824-35cb-4d8b-a2de-f9801b2a86dd" >
+		<json-logger:logger doc:name="log-salesforce-snowflake-sync-sub-flow-start" doc:id="6171d25a-ec86-436a-b638-d732217abafc" config-ref="JSON_Logger_Config" message='#["-----" ++ upper("log-salesforce-snowflake-sync-sub-flow-start") ++ "-----"]'/>
+		<flow-ref doc:name="salesforce-operations-sub-flow" doc:id="257af7a8-d82b-407b-8fd2-d4197bed69f0" name="salesforce-operations-sub-flow" />
+		<ee:transform doc:name="transform-snowflake" doc:id="f902f55b-61ee-4c5f-9bfc-290532e90116">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json 
+---
+if(vars.req.tableName == "orders")
+{
+    ORDER_ID: payload[0].Order_Id__c default null,
+    CUSTOMER_ID: payload[0].Customer__c default null,
+    PRODUCT_ID: payload[0].Inventory__c default null,
+    QUANTITY: payload[0].Quantity__c as Number default 0,
+    TOTAL_PRICE: payload[0].Total_Price__c as Number default 0,
+    ORDER_STATUS: payload[0].Order_Status__c default null,
+    ORDER_DATE: payload[0].Order_Date__c default null,
+    DELIVERY_DATE: payload[0].Delivery_Date__c default null,
+    DELIVERY_ADDRESS: payload[0].Delivery_Address__c default null,
+    DELIVERY_PARTNER_ID: payload[0].DeliveryPartner__c default null,
+    INVOICE_ID: payload[0].Invoice__c default null,
+    TRANSIT_ID: payload[0].Transit__c default null,
+    ISCANCELLED: payload[0].IsCancelled__c default null
+}
+else
+{
+    INVOICE_ID: payload[0].Discount__c default null,
+    ORDER_ID: payload[0].order__c default null,
+    CUSTOMER_ID: payload[0].customer__c default null,
+    INVOICE_DATE: payload[0].Invoice_Date__c default null,
+    DISCOUNT: payload[0].Discount__c default null,
+    TAX: payload[0].Tax__c default null,
+    TOTAL_PRICE: payload[0].Total_Price__c default null
+}]]></ee:set-payload>
+			</ee:message>
+			<ee:variables />
+		</ee:transform>
+		<flow-ref doc:name="snowflake-operations-sub-flow" doc:id="dda7fa99-03ea-4eb5-9430-8a30df8c5f36" name="snowflake-operations-sub-flow" />
+		<json-logger:logger doc:name="log-salesforce-snowflake-sync-sub-flow-end" doc:id="46c25098-0b6d-459b-9380-53e220179f0f" config-ref="JSON_Logger_Config" message='#["-----" ++ upper("log-salesforce-snowflake-sync-sub-flow-end") ++ "-----"]' tracePoint="END"/>
+	</sub-flow>
+</mule>

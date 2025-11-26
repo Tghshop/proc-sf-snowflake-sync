@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+	xmlns:salesforce-pub-sub="http://www.mulesoft.org/schema/mule/salesforce-pub-sub" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/salesforce-pub-sub http://www.mulesoft.org/schema/mule/salesforce-pub-sub/current/mule-salesforce-pub-sub.xsd
+http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd">
+	<salesforce-pub-sub:pubsub-config name="salesforce_PubSub_Config" doc:name="Salesforce PubSub Config" doc:id="2ada84dd-e2d7-4ac0-a088-a1379c7541d6" >
+		<salesforce-pub-sub:basic-connection username="${salesforce-db.username}" password="${secure::salesforce-db.password}" securityToken="${secure::salesforce-db.token}" />
+	</salesforce-pub-sub:pubsub-config>
+	<json-logger:config name="JSON_Logger_Config" doc:name="JSON Logger Config" doc:id="3c71fd10-d0fe-4e6a-8725-d47cf4367c0b" environment="sb" applicationName="${app.name}" applicationVersion="${app.version}"/>
+	<http:request-config name="sf-sys-api-requester" doc:name="HTTP Request configuration" doc:id="e3b2ffef-3c8f-400c-bc29-fefd0a94bfed" basePath="${http-requester.sapi.salesforce.basepath}" responseTimeout="${http-requester.sapi.salesforce.response-timeout}">
+		<http:request-connection host="${http-requester.sapi.salesforce.host}" port="${http-requester.sapi.salesforce.port}" protocol="HTTPS">
+			<reconnection >
+				<reconnect frequency="${http-requester.sapi.salesforce.reconnect-frequency}" count="${http-requester.sapi.salesforce.reconnect-count}" />
+			</reconnection>
+		</http:request-connection>
+	</http:request-config>
+	<http:request-config name="snowflake-sys-api-requester" doc:name="HTTP Request configuration" doc:id="29f57c56-d536-41ec-8500-79ce3f78382d" basePath="${http-requester.sapi.snowflake.basepath}" responseTimeout="${http-requester.sapi.snowflake.response-timeout}" >
+		<http:request-connection host="${http-requester.sapi.snowflake.host}" port="${http-requester.sapi.snowflake.port}" protocol="HTTPS">
+			<reconnection >
+				<reconnect frequency="${http-requester.sapi.snowflake.reconnect-frequency}" count="${http-requester.sapi.snowflake.reconnect-count}" />
+			</reconnection>
+		</http:request-connection>
+	</http:request-config>
+	<configuration-properties doc:name="Configuration properties" doc:id="45c1dc9f-d7d3-4826-b65b-1a633108be17" file="properties\sb-properties.yaml" />
+	<secure-properties:config name="Secure_Properties_Config" doc:name="Secure Properties Config" doc:id="a0e55827-3dc2-4587-8c6b-fdfde624089f" file="properties/${mule.env}-secure-properties.yaml" key="${mule.key}" />
+	<error-handler name="globalError_Handler" doc:id="41274bcc-a65c-4778-99b5-2b34064662da" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="32056553-f5ee-4c5f-b222-6cc1fe03532a" type="ANY">
+			<ee:transform doc:name="prepare-error-payload" doc:id="49c302f5-e1c5-4019-b543-c1146f041de2" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"errorCode": 500,
+	"errorMessage": error.description,
+	"errorPayloadContent": error.errorMessage.payload,
+	"correlationId": correlationId,
+	"status":"ERROR",
+	"tablename":vars.tablename
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+			<json-logger:logger doc:name="log-global-error" doc:id="29f57c56-d536-41ec-8500-79ce3f78382d" config-ref="JSON_Logger_Config" message='#["-----" ++ upper("log-global-error") ++ "-----"]' tracePoint="EXCEPTION" priority="ERROR">
+				<json-logger:content ><![CDATA[#[output application/json
+---
+payload]]]></json-logger:content>
+			</json-logger:logger>
+		</on-error-propagate>
+	</error-handler>
+</mule>

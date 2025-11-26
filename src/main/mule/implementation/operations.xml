@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	<sub-flow name="snowflake-operations-sub-flow" doc:id="2ffcdb16-fdab-44c8-adfc-7002e7d2a841" >
+		<json-logger:logger doc:name="log-snowflake-operations-sub-flow-start" doc:id="4227ea96-13cb-4c12-b1f7-c700ab6c87d9" config-ref="JSON_Logger_Config" message='#["-----" ++ upper("log-snowflake-operations-sub-flow-start") ++ "-----"]'/>
+		<try doc:name="Try" doc:id="7d6b711f-eb32-4a58-886f-163307118c07">
+			<http:request method="#[vars.req.method]" doc:name="request-to-snowflake" doc:id="5100ed58-7341-44ab-a8e5-3e0307782c8b" config-ref="snowflake-sys-api-requester" path="#[vars.req.path]">
+				<http:query-params ><![CDATA[#[{
+	"tablename" : vars.req.tableName
+}]]]></http:query-params>
+		</http:request>
+			<error-handler>
+				<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="a545934e-2635-4dc7-96f6-9c5dfbf7fdad">
+					<json-logger:logger doc:name="log-snowflake-operations-sub-flow-error" doc:id="34b53994-0a8a-4865-b564-38863b801923" config-ref="JSON_Logger_Config" message='#["-----" ++ upper("log-snowflake-operations-sub-flow-error") ++ "-----"]' tracePoint="EXCEPTION" priority="ERROR">
+						<json-logger:content><![CDATA[#[output application/json
+---
+{
+	"errorCode": 500,
+	"errorMessage": error.description,
+	"errorPayloadContent": error.errorMessage.payload,
+	"correlationId": correlationId,
+	"status":"ERROR"
+}]]]></json-logger:content>
+					</json-logger:logger>
+				</on-error-propagate>
+			</error-handler>
+		</try>
+		<json-logger:logger doc:name="log-snowflake-operations-sub-flow-end" doc:id="087a126b-0be3-46eb-abbf-3d54a367c4a6" config-ref="JSON_Logger_Config" message='#["-----" ++ upper("log-snowflake-operations-sub-flow-end") ++ "-----"]' tracePoint="END"/>
+	</sub-flow>
+	<sub-flow name="salesforce-operations-sub-flow" doc:id="6746dc08-60e4-44c4-a5c0-378d6702df11" >
+		<json-logger:logger doc:name="log-salesforce-operations-sub-flow-start" doc:id="bf75583d-b6df-4c21-a770-b097b25b41b5" config-ref="JSON_Logger_Config" message='#["-----" ++ upper("log-salesforce-operations-sub-flow-start") ++ "-----"]' />
+		<try doc:name="Try" doc:id="128164da-e69d-44b1-ab52-6a03a3ed5308">
+			<http:request method="#[vars.req.sMethod]" doc:name="request-to-salesforce" doc:id="cc1cd3fa-a3d5-46aa-bf13-581df2a55480" config-ref="sf-sys-api-requester" path="#[vars.req.sPath]">
+			<http:query-params><![CDATA[#[output application/java
+---
+{
+	tablename : vars.tablename
+}]]]></http:query-params>
+		</http:request>
+			<error-handler>
+				<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="08391e4a-f7f3-482b-afec-19ed09ff6c8c">
+					<json-logger:logger doc:name="log-salesforce-operations-sub-flow-error" doc:id="b85f3969-751a-4cec-81b0-195278041455" config-ref="JSON_Logger_Config" message='#["-----" ++ upper("log-salesforce-operations-sub-flow-error") ++ "-----"]' tracePoint="EXCEPTION" priority="ERROR">
+						<json-logger:content><![CDATA[#[output application/json
+---
+{
+	"errorCode": 500,
+	"errorMessage": error.description,
+	"errorPayloadContent": error.errorMessage.payload,
+	"correlationId": correlationId,
+	"status":"ERROR"
+}]]]></json-logger:content>
+					</json-logger:logger>
+				</on-error-propagate>
+			</error-handler>
+		</try>
+		<json-logger:logger doc:name="log-salesforce-operations-sub-flow-end" doc:id="42a6da64-885a-4fdc-b27f-97616e86d727" config-ref="JSON_Logger_Config" message='#["-----" ++ upper("log-salesforce-operations-sub-flow-end") ++ "-----"]' />
+	</sub-flow>
+</mule>

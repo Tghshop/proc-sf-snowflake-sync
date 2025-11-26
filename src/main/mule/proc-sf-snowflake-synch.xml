@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:salesforce-pub-sub="http://www.mulesoft.org/schema/mule/salesforce-pub-sub" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce-pub-sub http://www.mulesoft.org/schema/mule/salesforce-pub-sub/current/mule-salesforce-pub-sub.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd">
+
+	<flow name="proc-sf-snowflake-invoice-synchFlow" doc:id="272697fc-bc84-4b5a-a58d-6a133240fe36" >
+		<salesforce-pub-sub:subscribe-channel-listener doc:name="invoice-subscribe-channel-listener" doc:id="6b4d3ee0-e5dd-49a0-ad59-61a99694cea6" config-ref="salesforce_PubSub_Config" channelName="/data/invoice__ChangeEvent">
+			<salesforce-pub-sub:replay-option >
+				<salesforce-pub-sub:latest />
+			</salesforce-pub-sub:replay-option>
+		</salesforce-pub-sub:subscribe-channel-listener>
+		<json-logger:logger doc:name="log-subscribe-channel-listener-invoice-flow-start" doc:id="1a864f88-c4f5-4a1c-9567-baf37bf2316b" config-ref="JSON_Logger_Config" message='#["-----" ++ upper("log-subscribe-channel-listener-invoice-flow-start") ++ "-----"]'/>
+		<ee:transform doc:name="invoice-variables" doc:id="62c5b22c-c0da-4ef7-a415-900805d8095c">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json 
+---
+payload]]></ee:set-payload>
+			</ee:message>
+			<ee:variables>
+				<ee:set-variable variableName="changetype" ><![CDATA[%dw 2.0
+output application/json
+---
+payload.event.ChangeEventHeader.changeType]]></ee:set-variable>
+				<ee:set-variable variableName="req" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"method":"POST" ,
+	"path":"/invoices",
+	"sMethod":"GET",
+	"sPath":"/invoices/" ++ payload.event.ChangeEventHeader.recordIds[0] as String default "",
+	"tableName":"invoices"
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="salesforce-snowflake-sync-common-sub-Flow" doc:id="8f0c4705-c5d1-48df-a180-61f7112bb43f" name="salesforce-snowflake-sync-common-sub-Flow"/>
+		<json-logger:logger doc:name="log-subscribe-channel-listener-invoice-flow-end" doc:id="e2ac4688-5de3-457d-97dc-e82434b310df" config-ref="JSON_Logger_Config" message='#["-----" ++ upper("log-subscribe-channel-listener-invoice-flow-end") ++ "-----"]' tracePoint="END"/>
+	</flow>
+	<flow name="proc-sf-snowflake-order-synchFlow1" doc:id="064a005a-749c-415c-a055-39ec63a56737" >
+		<salesforce-pub-sub:subscribe-channel-listener channelName="/data/order__ChangeEvent" doc:name="order-subscribe-channel-listener" doc:id="ddbba0fc-b1d7-421c-b1e9-801002010a02" config-ref="salesforce_PubSub_Config" >
+			<salesforce-pub-sub:replay-option >
+				<salesforce-pub-sub:latest />
+			</salesforce-pub-sub:replay-option>
+		</salesforce-pub-sub:subscribe-channel-listener>
+		<json-logger:logger doc:name="log-subscribe-channel-listener-order-flow-start" doc:id="c69204ca-81dd-43d5-8f23-8242751ff546" config-ref="JSON_Logger_Config" message='#["-----" ++ upper("log-subscribe-channel-listener-order-flow-start") ++ "-----"]'/>
+		<ee:transform doc:name="order-variables" doc:id="fd98029e-3ba3-4a19-9fd7-6a4a7ef93ebf">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json 
+---
+payload]]></ee:set-payload>
+			</ee:message>
+			<ee:variables>
+				<ee:set-variable variableName="changetype"><![CDATA[%dw 2.0
+output application/json
+---
+payload.event.ChangeEventHeader.changeType]]></ee:set-variable>
+				<ee:set-variable variableName="req" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"method": if(payload.event.ChangeEventHeader.changeType=="CREATE") "POST" else "PUT",
+	"path":"/orders",
+	"sMethod":"GET",
+	"sPath":"/orders/" ++ payload.event.ChangeEventHeader.recordIds[0] as String default "",
+	"tableName":"orders"
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="salesforce-snowflake-sync-common-sub-Flow" doc:id="02565396-7dac-4a13-bd25-fdb6c91dec18" name="salesforce-snowflake-sync-common-sub-Flow"/>
+		<json-logger:logger doc:name="log-subscribe-channel-listener-order-flow-end" doc:id="1c7a0f5b-c5fc-4395-8996-4e69ba685c87" config-ref="JSON_Logger_Config" message='#["-----" ++ upper("log-subscribe-channel-listener-order-flow-end") ++ "-----"]' tracePoint="END"/>
+	</flow>
+</mule>
