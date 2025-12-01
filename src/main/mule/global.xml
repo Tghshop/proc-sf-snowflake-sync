@@ -29,6 +29,7 @@ http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/sc
 	</http:request-config>
 	<configuration-properties doc:name="Configuration properties" doc:id="45c1dc9f-d7d3-4826-b65b-1a633108be17" file="properties\sb-properties.yaml" />
 	<secure-properties:config name="Secure_Properties_Config" doc:name="Secure Properties Config" doc:id="a0e55827-3dc2-4587-8c6b-fdfde624089f" file="properties/${mule.env}-secure-properties.yaml" key="${mule.key}" />
+	<configuration doc:name="Configuration" doc:id="a3356024-37d5-4050-81f2-d57a0c3a29e3" defaultErrorHandler-ref="globalError_Handler" />
 	<error-handler name="globalError_Handler" doc:id="41274bcc-a65c-4778-99b5-2b34064662da" >
 		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="32056553-f5ee-4c5f-b222-6cc1fe03532a" type="ANY">
 			<ee:transform doc:name="prepare-error-payload" doc:id="49c302f5-e1c5-4019-b543-c1146f041de2" >

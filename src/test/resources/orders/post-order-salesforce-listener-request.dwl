@@ -1,0 +1,40 @@
+{
+  "eventId": "2304357f-64b3-40eb-86ee-222940532a15",
+  "replayId": 803191,
+  "event": {
+    "ChangeEventHeader": {
+      "entityName": "order__c",
+      "recordIds": ["a08Qy00000VAxTBIA1"],
+      "changeType": "CREATE",
+      "changeOrigin": "com/salesforce/api/soap/64.0",
+      "transactionKey": "00030061-87ac-9c27-db60-d15ffb9e86d1",
+      "sequenceNumber": 1,
+      "commitTimestamp": 1764397245.0,
+      "commitNumber": 1764397245596303360,
+      "commitUser": "005Qy000010HhplIAC",
+      "nulledFields": [],
+      "diffFields": [],
+      "changedFields": []
+    },
+    "OwnerId": "005Qy000010HhplIAC",
+    "Name": "a08Qy00000VAxTB",
+    "CreatedDate": 1764397245.0,
+    "CreatedById": "005Qy000010HhplIAC",
+    "LastModifiedDate": 1764397245.0,
+    "LastModifiedById": "005Qy000010HhplIAC",
+    "Order_Id__c": "ORD1008",
+    "Quantity__c": 1,
+    "Delivery_Address__c": "KPHB, Hyderabad",
+    "Total_Price__c": 2000,
+    "Transit__c": null,
+    "Invoice__c": null,
+    "Customer__c": "a04Qy00000D9T6cIAF",
+    "Order_Status__c": "packaged",
+    "DeliveryPartner__c": null,
+    "Inventory__c": "a06Qy00000M1uDCIAZ",
+    "IsCancelled__c": false,
+    "Order_Date__c": "2025-11-28",
+    "warehouse_city__c": "Bangalore",
+    "Delivery_Date__c": "2025-12-12"
+  }
+}

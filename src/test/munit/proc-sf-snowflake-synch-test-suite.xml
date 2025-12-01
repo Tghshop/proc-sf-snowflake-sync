@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="proc-sf-snowflake-synch-test-suite.xml" />
+	<munit:test name="proc-sf-snowflake-synch-test-suite-proc-sf-snowflake-invoice-post-synchFlowTest" doc:id="12b3e7c3-15cb-40f3-aa8d-8c4a17d785ab" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mocking fetch invoice data from salesforce" doc:id="763092d3-1782-4d51-9be7-6262491c1e69" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="request-to-salesforce" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="cc1cd3fa-a3d5-46aa-bf13-581df2a55480" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/json --- readUrl('classpath://invoices/get-invoice-salesforce-response.dwl')]" mediaType="application/json" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mocking insert invoice response from snowflake" doc:id="7232c7d6-4bfb-4cc3-ae6d-f16e57c688bf" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="request-to-snowflake" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="5100ed58-7341-44ab-a8e5-3e0307782c8b" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/json --- readUrl('classpath://invoices/post-invoice-snowflake-response.dwl')]" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="0dae2877-9a65-4b67-a281-b01843e36bcc" >
+				<munit:payload value="#[output application/json --- readUrl('classpath://invoices/post-invoice-salesforce-listener-request.dwl')]" mediaType="application/json" />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to proc-sf-snowflake-invoice-synchFlow" doc:id="4c277beb-d365-4364-b4b8-4f03a1a42668" name="proc-sf-snowflake-invoice-synchFlow"/>
+		</munit:execution>
+		<munit:validation>
+			<munit-tools:verify-call doc:name="Verify call" doc:id="7177f71c-9841-4cd5-b296-892291d8c4b1" processor="json-logger:logger" times="1">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="log-salesforce-snowflake-sync-sub-flow-end" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="46c25098-0b6d-459b-9380-53e220179f0f" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:verify-call>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="proc-sf-snowflake-synch-test-suite-proc-sf-snowflake-order-post-synchFlowTest" doc:id="1f02e3b4-7f91-45a6-9625-188d1ded3e8c" description="Test" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mocking fetch order data from salesforce" doc:id="045bb493-a874-442f-9563-c13f719892ff" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="request-to-salesforce" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="cc1cd3fa-a3d5-46aa-bf13-581df2a55480" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/json --- readUrl('classpath://orders/get-order-salesforce-response.dwl')]" mediaType="application/json" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mocking insert order response from snowflake" doc:id="23163739-8516-417e-8765-563b7b3c80bc" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="request-to-snowflake" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="5100ed58-7341-44ab-a8e5-3e0307782c8b" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/json --- readUrl('classpath://orders/post-order-snowflake-response.dwl')]" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="39279b9c-afa5-487b-a64d-c19f341694e4" >
+				<munit:payload value="#[output application/json --- readUrl('classpath://orders/post-order-salesforce-listener-request.dwl')]" />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to proc-sf-snowflake-invoice-synchFlow" doc:id="9591ba73-2038-4edf-97d9-e487a9e913fb" name="proc-sf-snowflake-order-synchFlow" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:verify-call doc:name="Verify call" doc:id="86e6152e-b7a3-498d-b2be-957e40384522" processor="json-logger:logger" times="1" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="log-salesforce-snowflake-sync-sub-flow-end" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="46c25098-0b6d-459b-9380-53e220179f0f" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:verify-call>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="proc-sf-snowflake-synch-test-suite-proc-sf-snowflake-order-put-synchFlowTest" doc:id="f30641ae-2abc-49cc-a2b2-2b3d051defb4" description="Test" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mocking fetch order data from salesforce" doc:id="fefc944b-652f-4e49-9827-b1f2d5131792" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="request-to-salesforce" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="cc1cd3fa-a3d5-46aa-bf13-581df2a55480" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/json --- readUrl('classpath://orders/get-order-salesforce-response.dwl')]" mediaType="application/json" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mocking update order response from snowflake" doc:id="94b87abb-402d-4e57-8239-cb23552c9662" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="request-to-snowflake" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="5100ed58-7341-44ab-a8e5-3e0307782c8b" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/json --- readUrl('classpath://orders/put-order-snowflake-response.dwl')]" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="d30ad2c7-ceb6-4776-aec4-652dda655c62" >
+				<munit:payload value="#[output application/json --- readUrl('classpath://orders/put-order-salesforce-listener-request.dwl')]" />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to proc-sf-snowflake-invoice-synchFlow" doc:id="2548f7a5-0b4c-4b34-9aea-6b080b4daa16" name="proc-sf-snowflake-order-synchFlow" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:verify-call doc:name="Verify call" doc:id="29bc9df3-8469-4385-afd2-f86bf2c6a157" processor="json-logger:logger" times="1" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="log-salesforce-snowflake-sync-sub-flow-end" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="46c25098-0b6d-459b-9380-53e220179f0f" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:verify-call>
+		</munit:validation>
+	</munit:test>
+
+
+</mule>

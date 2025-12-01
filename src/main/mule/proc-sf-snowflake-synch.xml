@@ -8,7 +8,6 @@ http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/
 http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
 http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
 http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd">
-
 	<flow name="proc-sf-snowflake-invoice-synchFlow" doc:id="272697fc-bc84-4b5a-a58d-6a133240fe36" >
 		<salesforce-pub-sub:subscribe-channel-listener doc:name="invoice-subscribe-channel-listener" doc:id="6b4d3ee0-e5dd-49a0-ad59-61a99694cea6" config-ref="salesforce_PubSub_Config" channelName="/data/invoice__ChangeEvent">
 			<salesforce-pub-sub:replay-option >
@@ -43,7 +42,7 @@ output application/json
 		<flow-ref doc:name="salesforce-snowflake-sync-common-sub-Flow" doc:id="8f0c4705-c5d1-48df-a180-61f7112bb43f" name="salesforce-snowflake-sync-common-sub-Flow"/>
 		<json-logger:logger doc:name="log-subscribe-channel-listener-invoice-flow-end" doc:id="e2ac4688-5de3-457d-97dc-e82434b310df" config-ref="JSON_Logger_Config" message='#["-----" ++ upper("log-subscribe-channel-listener-invoice-flow-end") ++ "-----"]' tracePoint="END"/>
 	</flow>
-	<flow name="proc-sf-snowflake-order-synchFlow1" doc:id="064a005a-749c-415c-a055-39ec63a56737" >
+	<flow name="proc-sf-snowflake-order-synchFlow" doc:id="064a005a-749c-415c-a055-39ec63a56737" >
 		<salesforce-pub-sub:subscribe-channel-listener channelName="/data/order__ChangeEvent" doc:name="order-subscribe-channel-listener" doc:id="ddbba0fc-b1d7-421c-b1e9-801002010a02" config-ref="salesforce_PubSub_Config" >
 			<salesforce-pub-sub:replay-option >
 				<salesforce-pub-sub:latest />
